@@ -1,3 +1,4 @@
+// Backend local (para probar). Para internet, vuelve a poner la dirección de Render.
 export const environment = {
-  apiUrl: 'https://vsiaf-backend-jhamilalvarez.onrender.com',
+  apiUrl: 'http://localhost:8081',
 };

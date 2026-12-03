@@ -1,151 +1,238 @@
-<div class="panel">
-  <h3>GENERAR REPORTES</h3>
+<div class="rep">
+  <div class="barra-titulo">REPORTES A MEDIDA</div>
 
-  <div class="filtros">
-    <label class="ancho">
-      Tipo de reporte
-      <select [(ngModel)]="tipo">
-        @for (t of tipos; track t.valor) {
-          <option [value]="t.valor">{{ t.texto }}</option>
-        }
-      </select>
-    </label>
-    <label>
-      Grupo contable
-      <select [(ngModel)]="f.codGrupo">
-        <option [ngValue]="null">Todos</option>
-        @for (g of disponibles()?.grupos ?? []; track g.codigo) {
-          <option [ngValue]="g.codigo">{{ g.nombre }}</option>
-        }
-      </select>
-    </label>
-    <label>
-      Oficina
-      <select [(ngModel)]="f.codOfic">
-        <option [ngValue]="null">Todas</option>
-        @for (o of disponibles()?.oficinas ?? []; track o.codigo) {
+  <div class="banda">
+    <div class="unidad">UNIDAD:</div>
+    <div class="titulo">REPORTES</div>
+  </div>
+
+  <div class="contenido">
+    <!-- Entidad / Unidad -->
+    <section class="caja">
+      <div class="fila">
+        <label class="lbl">Entidad:</label>
+        <input class="campo cod" disabled [value]="session()?.entidad?.codigo ?? ''" />
+        <input class="campo" disabled [value]="session()?.entidad?.nombre ?? ''" />
+        <span></span>
+      </div>
+      <div class="fila">
+        <label class="lbl">Unidad:</label>
+        <input class="campo cod" disabled [value]="session()?.unidad?.codigo ?? ''" />
+        <input class="campo" disabled [value]="session()?.unidad?.nombre ?? ''" />
+        <button type="button" class="btn-gris" disabled>Consolidado</button>
+      </div>
+    </section>
+
+    <!-- Grupo / Auxiliar -->
+    <section class="caja">
+      @for (f of filasGrupo; track f.clave) {
+      <div class="fila">
+        <label class="lbl">{{ f.label }}</label>
+        <input class="campo cod" type="number"
+               [ngModel]="filas[f.clave].codigo"
+               (ngModelChange)="cambioCodigo(f.clave, $event)" />
+        <select class="campo"
+                [ngModel]="filas[f.clave].seleccionado"
+                (ngModelChange)="cambioCombo(f.clave, $event)">
+          <option [ngValue]="null"></option>
+          @for (o of filas[f.clave].opciones; track o.codigo) {
           <option [ngValue]="o.codigo">{{ o.nombre }}</option>
-        }
-      </select>
-    </label>
-    <label>
-      Responsable
-      <select [(ngModel)]="f.codResp">
-        <option [ngValue]="null">Todos</option>
-        @for (r of disponibles()?.responsables ?? []; track r.codigo) {
-          <option [ngValue]="r.codigo">{{ r.nombre }}</option>
-        }
-      </select>
-    </label>
-    <label>
-      Estado
-      <select [(ngModel)]="f.estado">
-        <option [ngValue]="null">Todos</option>
-        @for (e of disponibles()?.estados ?? []; track e) {
-          <option [value]="e">{{ e }}</option>
-        }
-      </select>
-    </label>
-    <label>
-      Desde
-      <input type="date" [(ngModel)]="f.desde" />
-    </label>
-    <label>
-      Hasta
-      <input type="date" [(ngModel)]="f.hasta" />
-    </label>
-    <label>
-      Fecha de corte
-      <input type="date" [(ngModel)]="f.corte" />
-    </label>
+          }
+        </select>
+        <button type="button" class="btn-azul" (click)="todos(f.clave)">Todos</button>
+      </div>
+      }
+    </section>
+
+    <!-- Activo / Oficina / Responsable -->
+    <section class="caja">
+      <div class="fila">
+        <label class="lbl">Activo:</label>
+        <select class="campo span2" [(ngModel)]="activoSel">
+          <option [ngValue]="null"></option>
+          @for (a of activos; track a.codigo) {
+          <option [ngValue]="a.codigo">{{ a.codigo }} - {{ a.descripcion }}</option>
+          }
+        </select>
+        <button type="button" class="btn-azul" (click)="todosActivo()">Todos</button>
+      </div>
+      @for (f of filasOficina; track f.clave) {
+      <div class="fila">
+        <label class="lbl">{{ f.label }}</label>
+        <input class="campo cod" type="number"
+               [ngModel]="filas[f.clave].codigo"
+               (ngModelChange)="cambioCodigo(f.clave, $event)" />
+        <select class="campo"
+                [ngModel]="filas[f.clave].seleccionado"
+                (ngModelChange)="cambioCombo(f.clave, $event)">
+          <option [ngValue]="null"></option>
+          @for (o of filas[f.clave].opciones; track o.codigo) {
+          <option [ngValue]="o.codigo">{{ o.nombre }}</option>
+          }
+        </select>
+        <button type="button" class="btn-azul" (click)="todos(f.clave)">Todos</button>
+      </div>
+      }
+    </section>
+
+    <!-- Años -->
+    <div class="anios">
+      <section class="caja caja-anios">
+        <div class="fila-anio">
+          <span class="lbl">De: &nbsp;Año:</span>
+          <input class="campo n4" type="number" [(ngModel)]="anioInicial" />
+          <span class="nota">Año Inicial de los Reportes a Generar</span>
+        </div>
+        <div class="fila-anio">
+          <span class="lbl">A: &nbsp;&nbsp;Año:</span>
+          <input class="campo n4" type="number" [(ngModel)]="anioFinal" />
+          <span class="nota">Año Final de los Reportes a Generar</span>
+        </div>
+      </section>
+      <button type="button" class="btn-azul grande" (click)="todosAnios()">Todos</button>
+    </div>
+
+    <!-- Calculados A -->
+    <section class="caja calculados">
+      <span class="lbl fuerte">Calculados A:</span>
+      <span class="lbl">Dia:</span>
+      <input class="campo n2" type="number" [(ngModel)]="dia" />
+      <span class="lbl">Mes:</span>
+      <input class="campo n2" type="number" [(ngModel)]="mes" />
+      <span class="mes">{{ mesNombre() }}</span>
+      <span class="lbl">Año:</span>
+      <input class="campo n4" type="number" [(ngModel)]="anio" />
+      <span class="sep"></span>
+      <span class="lbl fuerte">UFV:</span>
+      <input class="campo ufv" disabled [value]="ufv.toFixed(5)" />
+      <span class="sep"></span>
+      <button type="button" class="btn-azul" (click)="hoy()">Hoy</button>
+    </section>
+
+    @if (error()) { <div class="error">{{ error() }}</div> }
+
+    <!-- Botones -->
+    <div class="pie">
+      <section class="caja botones">
+        <button type="button" class="btn-nav" (click)="abrirDialogo()"><u>R</u>eportes</button>
+        <button type="button" class="btn-nav" (click)="abrirCatalogo()">Base de datos</button>
+        <button type="button" class="btn-nav" (click)="salir()"><u>S</u>alir</button>
+      </section>
+    </div>
   </div>
 
-  <div class="barra">
-    <button (click)="generar()" [disabled]="cargando()">Generar</button>
-    <button (click)="descargarCsv()" [disabled]="cargando()">Descargar CSV</button>
-    <button (click)="limpiar()" [disabled]="cargando()">Limpiar filtros</button>
+  <!-- ============ Diálogo: elegir reporte ============ -->
+  @if (dialogoAbierto()) {
+  <div class="capa">
+    <div class="dialogo">
+      <div class="barra-titulo">Reportes</div>
+      <div class="banda chica"><div class="titulo">REPORTES</div></div>
+
+      <div class="dialogo-cuerpo">
+        <div class="lista">
+          @for (r of catalogo(); track r.codigo) {
+          <div class="item" [class.sel]="reporteSel().codigo === r.codigo" (click)="seleccionar(r)" (dblclick)="seleccionar(r); aceptar()">
+            <span class="cod-rep">{{ r.codigo }}</span>
+            <span>{{ r.nombre }}</span>
+          </div>
+          }
+        </div>
+
+        <div class="destino-titulo">DESTINO:</div>
+        <label class="solo">
+          <input type="checkbox" [(ngModel)]="soloIncorporaciones" /> Solo Incorporaciones especiales
+        </label>
+
+        <div class="caja destino">
+          <div class="radios">
+            <label><input type="radio" name="destino" value="pantalla" [(ngModel)]="destino" /> <u>P</u>antalla</label>
+            <label><input type="radio" name="destino" value="excel" [(ngModel)]="destino" /> <u>E</u>xcel</label>
+            <label><input type="radio" name="destino" value="impresora" [(ngModel)]="destino" /> <u>I</u>mpresora</label>
+          </div>
+          <button type="button" class="btn-azul" (click)="configurarImpresora()">Configurar Impresora</button>
+        </div>
+
+        @if (errorDialogo()) { <div class="error">{{ errorDialogo() }}</div> }
+
+        <div class="botones-dialogo">
+          <button type="button" class="btn-nav" [disabled]="cargando()" (click)="aceptar()">{{ cargando() ? 'Generando...' : 'OK' }}</button>
+          <button type="button" class="btn-nav" (click)="cancelar()"><u>C</u>ancelar</button>
+        </div>
+      </div>
+    </div>
   </div>
-
-  @if (mensaje()) {
-    <p [class.error]="esError()" [class.ok]="!esError()">{{ mensaje() }}</p>
-  }
-  @if (cargando()) {
-    <p>Generando reporte…</p>
   }
 
-  @if (resumen(); as r) {
-    <div class="resumen">
-      <div><strong>Entidad:</strong> {{ r.entidad }}</div>
-      <div><strong>Unidad:</strong> {{ r.unidad }}</div>
-      <div><strong>Fecha de corte:</strong> {{ r.fechaCorte }}</div>
-      <div><strong>Cantidad:</strong> {{ r.cantidad }}</div>
-      <div><strong>Costo total:</strong> {{ r.costoTotal | number: '1.2-2' }}</div>
-      <div><strong>Depreciación acum.:</strong> {{ r.depreciacionAcumulada | number: '1.2-2' }}</div>
-      <div><strong>Valor neto:</strong> {{ r.valorNeto | number: '1.2-2' }}</div>
+  <!-- ============ Visor del PDF: "Vista preliminar" ============ -->
+  @if (vistaAbierta()) {
+  <div class="visor">
+    <div class="visor-titulo">
+      Diseñador de informes - {{ reporteSel().codigo }}.frx - Página {{ paginaActual() }} - SISTEMA DE ACTIVOS FIJOS - {{ session()?.entidad?.nombre }}
     </div>
+    <div class="visor-menu">
+      <button type="button" (click)="cerrarVista()">Sistema</button>
+      <button type="button">Ayuda</button>
+    </div>
+
+    <div class="visor-cuerpo">
+      @if (urlVisor(); as u) {
+      <iframe class="visor-pdf" title="Reporte en PDF" [src]="u"></iframe>
+      }
+
+      <div class="vista-prelim">
+        <div class="vp-barra">
+          <span>Vista preliminar</span>
+          <button type="button" title="Cerrar" (click)="cerrarVista()">✕</button>
+        </div>
+        <div class="vp-botones">
+          <button type="button" title="Primera página" [disabled]="paginaActual() <= 1" (click)="primeraPagina()">|◀</button>
+          <button type="button" title="Página anterior" [disabled]="paginaActual() <= 1" (click)="paginaAnterior()">◀</button>
+          <button type="button" title="Página siguiente" [disabled]="paginaActual() >= paginas()" (click)="paginaSiguiente()">▶</button>
+          <button type="button" title="Última página" [disabled]="paginaActual() >= paginas()" (click)="ultimaPagina()">▶|</button>
+          <select title="Zoom" [ngModel]="zoom()" (ngModelChange)="cambiarZoom($event)">
+            @for (z of zooms; track z) { <option [ngValue]="z">{{ z }}%</option> }
+          </select>
+          <button type="button" title="Guardar PDF" (click)="descargarPdf()">💾</button>
+          <button type="button" title="Imprimir" (click)="imprimirPdf()">🖨</button>
+        </div>
+      </div>
+    </div>
+  </div>
   }
 
-  @if (tipoGenerado() === 'general') {
-    <div class="tabla-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Código</th>
-            <th>Descripción</th>
-            <th>Grupo</th>
-            <th>Oficina</th>
-            <th>Responsable</th>
-            <th>Incorporación</th>
-            <th>Estado</th>
-            <th class="num">Costo</th>
-            <th class="num">Depreciación</th>
-            <th class="num">Valor neto</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (a of filasGeneral(); track a.codActivo) {
+  <!-- ============ Base de datos de reportes (reports.dbf) ============ -->
+  @if (catalogoAbierto()) {
+  <div class="capa">
+    <div class="dialogo ancho">
+      <div class="barra-titulo">BASE DE DATOS DE REPORTES (reports.dbf) — {{ filasDbf().length }} registros</div>
+
+      <div class="dialogo-cuerpo">
+        <div class="tabla-wrap">
+          <table class="tabla">
+            <thead>
             <tr>
-              <td>{{ a.codActivo }}</td>
-              <td>{{ a.descripcion }}</td>
-              <td>{{ a.grupo }}</td>
-              <td>{{ a.oficina }}</td>
-              <td>{{ a.responsable }}</td>
-              <td>{{ a.fechaIncorporacion }}</td>
-              <td>{{ a.estado }}</td>
-              <td class="num">{{ a.costo | number: '1.2-2' }}</td>
-              <td class="num">{{ a.depreciacionAcumulada | number: '1.2-2' }}</td>
-              <td class="num">{{ a.valorNeto | number: '1.2-2' }}</td>
+              <th>REPORTNAME</th><th>CONTENTS</th><th>MODTYPE</th><th>NOTES</th>
+              @for (i of columnasDbf(); track i) { <th>CB{{ i + 1 }}</th> }
             </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  } @else if (tipoGenerado()) {
-    <div class="tabla-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Cód.</th>
-            <th>{{ tituloColumna() }}</th>
-            <th class="num">Cantidad</th>
-            <th class="num">Costo total</th>
-            <th class="num">Depreciación</th>
-            <th class="num">Valor neto</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (x of filasResumen(); track x.codigo) {
+            </thead>
+            <tbody>
+            @for (f of filasDbf(); track f.id) {
             <tr>
-              <td>{{ x.codigo }}</td>
-              <td>{{ x.nombre }}</td>
-              <td class="num">{{ x.cantidad }}</td>
-              <td class="num">{{ x.costoTotal | number: '1.2-2' }}</td>
-              <td class="num">{{ x.depreciacionAcumulada | number: '1.2-2' }}</td>
-              <td class="num">{{ x.valorNeto | number: '1.2-2' }}</td>
+              <td>{{ f.reportName }}</td><td>{{ f.contents }}</td><td>{{ f.modType }}</td><td>{{ f.notes }}</td>
+              @for (i of columnasDbf(); track i) { <td>{{ f.columnas[i] ?? '' }}</td> }
             </tr>
-          }
-        </tbody>
-      </table>
+            } @empty {
+            <tr><td colspan="4" class="vacio">Sin registros</td></tr>
+            }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="botones-dialogo izq">
+          <button type="button" class="btn-nav" (click)="cerrarCatalogo()">Cerrar</button>
+        </div>
+      </div>
     </div>
+  </div>
   }
 </div>

@@ -309,3 +309,44 @@
   border-color: #696969 #fff #fff #696969;
   box-shadow: inset 1px 1px #a0a0a0;
 }
+.flotante-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 20, 50, 0.25);
+}
+
+.flotante-ventana {
+  width: min(940px, 96vw);
+  max-height: 96vh;
+  overflow: auto;
+  background: #f0f0f0;
+  border: 1px solid #5b7fa6;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+}
+.flotante-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 4px 10px;
+  background: linear-gradient(#dce9f7, #b9d0ea);
+  color: #1b2a3a;
+  font-size: 13px;
+}
+
+.flotante-salir {
+  min-width: 80px;
+  height: 24px;
+  border: 1px solid #06233f;
+  background: linear-gradient(#1f5a8f, #07263f);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+
+.flotante-cuerpo {
+  overflow: auto;
+}

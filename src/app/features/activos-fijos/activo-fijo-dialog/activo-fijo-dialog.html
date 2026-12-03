@@ -1,0 +1,316 @@
+<div class="overlay">
+  <div class="ventana" [style.transform]="'translate(' + pos().x + 'px,' + pos().y + 'px)'">
+
+    <div class="barra-titulo" (pointerdown)="iniciarArrastre($event)">ADMINISTRACION DE ACTIVOS FIJOS</div>
+
+    <div class="cuerpo">
+      <!-- ===================== PANEL PRINCIPAL ===================== -->
+      <div class="principal">
+        <div class="banda">
+          <div class="unidad">UNIDAD:</div>
+          <div class="titulo">ACTIVOS FIJOS</div>
+        </div>
+
+        <!-- Sección 1: códigos e incorporación -->
+        <section class="caja cabecera">
+          <div class="col-codigos">
+            <label class="lbl fuerte">CODIGO:</label>
+            <input class="campo" [(ngModel)]="form.codigo" [disabled]="modo() !== 'nuevo'" />
+            <label class="lbl">CODIGO ADI:</label>
+            <input class="campo" [(ngModel)]="form.codigoAdi" [disabled]="!editando()" />
+          </div>
+          <div class="incorporacion">
+            <label class="lbl">INCORPORACION:</label>
+            <input class="campo n2" type="number" [(ngModel)]="form.dia" [disabled]="!editando()" />
+            <input class="campo n2" type="number" [(ngModel)]="form.mes" [disabled]="!editando()" />
+            <input class="campo n4" type="number" [(ngModel)]="form.anio" [disabled]="!editando()" />
+            <label class="lbl ml">INDICE UFV:</label>
+            <input class="campo n6" disabled [value]="form.indiceUfv | number:'1.5-5'" />
+          </div>
+        </section>
+
+        <!-- Sección 2: datos del activo -->
+        <section class="caja">
+          <div class="rejilla">
+            <label class="lbl">DESCRIPCION:</label>
+            <input class="campo span3" [(ngModel)]="form.descripcion" [disabled]="!editando()" />
+
+            <label class="lbl">GRUPO:</label>
+            <select class="campo" [(ngModel)]="form.grupo" [disabled]="!editando()">
+              <option value=""></option>
+              @for (g of grupos; track g) { <option [value]="g">{{ g }}</option> }
+            </select>
+            <div class="checks span2">
+              <label><input type="checkbox" [(ngModel)]="form.depreciar" [disabled]="!editando()" /> DEPRECIAR</label>
+              <label><input type="checkbox" [(ngModel)]="form.actualizar" [disabled]="!editando()" /> ACTUALIZAR</label>
+            </div>
+
+            <label class="lbl">AUXILIAR:</label>
+            <select class="campo" [(ngModel)]="form.auxiliar" [disabled]="!editando()">
+              <option value=""></option>
+              @for (a of auxiliares; track a) { <option [value]="a">{{ a }}</option> }
+            </select>
+            <div class="estado-registro span2">{{ form.estadoRegistro }}</div>
+
+            <label class="lbl">OFICINA:</label>
+            <select class="campo" [(ngModel)]="form.oficina" [disabled]="!editando()">
+              <option value=""></option>
+              @for (o of oficinas; track o) { <option [value]="o">{{ o }}</option> }
+            </select>
+
+            <label class="lbl">RESPONSABLE:</label>
+            <select class="campo" [ngModel]="form.responsable" (ngModelChange)="alCambiarResponsable($event)" [disabled]="!editando()">
+              <option value=""></option>
+              @for (r of responsables; track r.nombre) { <option [value]="r.nombre">{{ r.nombre }}</option> }
+            </select>
+
+            <label class="lbl">CARGO:</label>
+            <input class="campo span3" disabled [value]="form.cargo" />
+
+            <label class="lbl">ESTADO ACTIVO:</label>
+            <select class="campo" [(ngModel)]="form.estadoActivo" [disabled]="!editando()">
+              <option value=""></option>
+              @for (e of estadosActivo; track e) { <option [value]="e">{{ e }}</option> }
+            </select>
+            <label class="lbl der">ID BIEN:</label>
+            <input class="campo" [(ngModel)]="form.idBien" [disabled]="!editando()" />
+
+            <label class="lbl">OBSERVACIONES:</label>
+            <textarea class="campo obs" [(ngModel)]="form.observaciones" [disabled]="!editando()"></textarea>
+            <label class="lbl der">ORG.FINANCIADOR:</label>
+            <select class="campo" [(ngModel)]="form.orgFinanciador" [disabled]="!editando()">
+              <option value=""></option>
+              @for (o of organismos; track o) { <option [value]="o">{{ o }}</option> }
+            </select>
+            <label class="lbl der c3">NRO CONVENIO:</label>
+            <input class="campo" [(ngModel)]="form.nroConvenio" [disabled]="!editando()" />
+          </div>
+
+          <div class="costos">
+            <div class="grupo-costo">
+              <span class="lbl centro">COSTO INICIAL</span>
+              <input class="campo num" type="number" step="0.01" [(ngModel)]="form.costoInicial" [disabled]="!editando()" />
+            </div>
+            <div class="grupo-costo">
+              <span class="lbl centro">DEP.ACU INICIAL</span>
+              <input class="campo num" type="number" step="0.01" [(ngModel)]="form.depAcuInicial" [disabled]="!editando()" />
+            </div>
+            <div class="grupo-costo">
+              <span class="lbl centro">FACTOR ACTUAL</span>
+              <input class="campo num" disabled [value]="form.factorActual | number:'1.6-6'" />
+            </div>
+            <div class="valor-actual">
+              <label class="lbl">VALOR ACTUAL:</label>
+              <input class="campo num" disabled [value]="valorActual | number:'1.2-2'" />
+            </div>
+          </div>
+        </section>
+
+        <!-- Sección 3: vida útil y depreciación -->
+        <section class="caja depre">
+          <div class="vida">
+            <div class="grupo-costo">
+              <span class="lbl centro">VIDA</span>
+              <div class="fila">
+                <input class="campo n5" type="number" step="0.5" [(ngModel)]="form.vidaAnios" [disabled]="!editando()" />
+                <span class="lbl">Años</span>
+                <input class="campo n3" type="number" [(ngModel)]="form.vidaDias" [disabled]="!editando()" />
+                <span class="lbl">días</span>
+              </div>
+            </div>
+            <div class="grupo-costo">
+              <span class="lbl centro">% DEPRECIA.</span>
+              <input class="campo num" disabled [value]="porcentaje | number:'1.2-2'" />
+            </div>
+            <div class="grupo-costo">
+              <span class="lbl centro">DEP.GESTION</span>
+              <input class="campo num ancho" disabled [value]="form.depGestion | number:'1.2-2'" />
+            </div>
+          </div>
+          <div class="totales">
+            <label class="lbl">DEP.ACUMULADA:</label>
+            <input class="campo num" disabled [value]="form.depAcumulada ? (form.depAcumulada | number:'1.2-2') : ''" />
+            <label class="lbl">VALOR NETO:</label>
+            <input class="campo num" disabled [value]="valorNeto | number:'1.2-2'" />
+          </div>
+        </section>
+
+        <!-- Calculados a -->
+        <section class="caja calculados">
+          <span class="lbl fuerte">CALCULADOS A:</span>
+          <span class="sep"></span>
+          <span class="lbl">DIA</span>
+          <input class="campo n2" disabled [value]="calcDia" />
+          <span class="sep"></span>
+          <span class="lbl">MES</span>
+          <input class="campo n2" disabled [value]="calcMes" />
+          <span class="mes">{{ nombreMes }}</span>
+          <span class="sep"></span>
+          <span class="lbl">AÑO</span>
+          <input class="campo n4" disabled [value]="calcAnio" />
+          <span class="lbl fuerte">UFV:</span>
+          <input class="campo n6" disabled [value]="UFV | number:'1.5-5'" />
+          <span class="sep"></span>
+          <button class="btn-hoy" type="button" [disabled]="!editando()" (click)="hoy()">Hoy</button>
+        </section>
+
+        <!-- Navegación -->
+        <section class="caja navegacion">
+          <div class="botones-nav">
+            <button class="btn-nav" type="button" [disabled]="editando() || indice() === 0" (click)="primero()">Primero</button>
+            <button class="btn-nav" type="button" [disabled]="editando() || indice() === 0" (click)="anterior()">Anterior</button>
+            <button class="btn-nav" type="button" [disabled]="editando() || indice() >= registros().length - 1" (click)="siguiente()">Siguiente</button>
+            <button class="btn-nav" type="button" [disabled]="editando() || indice() >= registros().length - 1" (click)="ultimo()">Ultimo</button>
+          </div>
+          <button class="btn-aprobar" type="button" disabled>Aprobar</button>
+        </section>
+      </div>
+
+      <!-- ===================== BARRA DERECHA ===================== -->
+      <aside class="lateral">
+        <div class="panel-botones">
+          @if (modo() === 'ver') {
+          <button class="tb" type="button" (click)="nuevo()"><span class="ico">📄</span>Nuevo</button>
+          } @else {
+          <button class="tb" type="button" (click)="guardar()"><span class="ico">💾</span>Guardar</button>
+          }
+          <button class="tb" type="button" [disabled]="editando() || !hayRegistros" (click)="modificar()"><span class="ico">✏️</span>Modificar</button>
+          <button class="tb" type="button" [disabled]="editando() || !hayRegistros" (click)="abrirDuplicar()"><span class="ico">📑</span>Duplicar</button>
+          <button class="tb" type="button" [disabled]="editando() || !hayRegistros" (click)="transferir()"><span class="ico">🔁</span>Transferer</button>
+          <button class="tb" type="button" [disabled]="editando()" (click)="abrirBuscar()"><span class="ico">🔍</span>Buscar</button>
+          <button class="tb" type="button" [disabled]="editando() || !hayRegistros" (click)="abrirEliminar()"><span class="ico">🗑️</span>Eliminar</button>
+          <button class="tb" type="button" [disabled]="!editando()" (click)="cancelar()"><span class="ico">❌</span>Cancel</button>
+        </div>
+        <div class="panel-salir">
+          <button class="tb salir" type="button" [disabled]="editando()" (click)="salir()"><span class="ico">🚪</span>Salir</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- ===================== DIÁLOGOS ===================== -->
+  @if (dialogo() === 'duplicar') {
+  <div class="capa">
+    <div class="mini">
+      <div class="mini-titulo"><span>🧩 DUPLICACION</span><button type="button" (click)="dialogo.set(null)">✕</button></div>
+      <div class="mini-cuerpo">
+        <label>Nuevo Codigo:</label>
+        <input class="campo grande" [(ngModel)]="nuevoCodigo" (keyup.enter)="confirmarDuplicar()" />
+        <div class="mini-botones">
+          <button type="button" class="b-def" (click)="confirmarDuplicar()">Aceptar</button>
+          <button type="button" (click)="dialogo.set(null)">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  @if (dialogo() === 'eliminar') {
+  <div class="capa">
+    <div class="mini confirmar">
+      <div class="mini-titulo"><span>VSIAF</span><button type="button" (click)="dialogo.set(null)">✕</button></div>
+      <div class="mini-cuerpo pregunta">
+        <span class="icono-q">?</span>
+        <span>Esta Seguro de Eliminar el Activo?</span>
+      </div>
+      <div class="mini-botones pie">
+        <button type="button" class="b-def" (click)="confirmarEliminar()">Aceptar</button>
+        <button type="button" (click)="dialogo.set(null)">Cancelar</button>
+      </div>
+    </div>
+  </div>
+  }
+
+  @if (dialogo() === 'buscar') {
+  <div class="capa">
+    <div class="busqueda">
+      <div class="bus-titulo">seleccion de criterio</div>
+      <div class="bus-cuerpo">
+        <div class="bus-encabezado">
+          <h3>SELECCION DE CRITERIO DE BUSQUEDA</h3>
+          <span class="lupa">🔎</span>
+        </div>
+
+        <div class="filtros">
+          <span class="th">Grupo Contable</span>
+          <span class="th">Auxiliar</span>
+          <span class="th">Oficina</span>
+          <span class="th">Responsable</span>
+          <span class="th">Código</span>
+          <span class="th">Costo</span>
+          <span class="th">Estado Registro</span>
+
+          <select class="campo" [(ngModel)]="filtros.grupo">
+            <option value=""></option>
+            @for (g of grupos; track g) { <option [value]="g">{{ g }}</option> }
+          </select>
+          <select class="campo" [(ngModel)]="filtros.auxiliar">
+            <option value=""></option>
+            @for (a of auxiliares; track a) { <option [value]="a">{{ a }}</option> }
+          </select>
+          <select class="campo" [(ngModel)]="filtros.oficina">
+            <option value=""></option>
+            @for (o of oficinas; track o) { <option [value]="o">{{ o }}</option> }
+          </select>
+          <select class="campo" [(ngModel)]="filtros.responsable">
+            <option value=""></option>
+            @for (r of responsables; track r.nombre) { <option [value]="r.nombre">{{ r.nombre }}</option> }
+          </select>
+          <select class="campo" [(ngModel)]="filtros.codigo">
+            <option value=""></option>
+            @for (r of registros(); track r.codigo) { <option [value]="r.codigo">{{ r.codigo }}</option> }
+          </select>
+          <input class="campo" type="number" step="0.01" [(ngModel)]="filtros.costo" />
+          <select class="campo" [(ngModel)]="filtros.estado">
+            <option value=""></option>
+            @for (e of estadosRegistro; track e) { <option [value]="e">{{ e }}</option> }
+          </select>
+        </div>
+
+        <div class="acciones-busqueda">
+          <button type="button" class="tb chico" (click)="limpiar()"><span class="ico">🧹</span>Limpiar</button>
+          <button type="button" class="tb chico" (click)="buscar()"><span class="ico">🔭</span>Buscar</button>
+        </div>
+
+        <h4>REGISTROS ENCONTRADOS</h4>
+        <div class="tabla-wrap">
+          <table class="tabla">
+            <thead>
+            <tr>
+              <th>UNIDAD</th><th>CODIGO</th><th>CODCONT</th><th>AUXILIAR</th>
+              <th>VIDA UTIL</th><th>OFICINA</th><th>RESPONSABLE</th><th>DESCRIPCION</th>
+            </tr>
+            </thead>
+            <tbody>
+            @for (r of resultados(); track r.codigo) {
+            <tr [class.sel]="seleccion() === r.codigo" (click)="seleccion.set(r.codigo)" (dblclick)="seleccion.set(r.codigo); aceptarBusqueda()">
+              <td></td>
+              <td>{{ r.codigo }}</td>
+              <td>{{ r.grupo }}</td>
+              <td>{{ r.auxiliar }}</td>
+              <td class="der">{{ r.vidaAnios | number:'1.2-2' }}</td>
+              <td>{{ r.oficina }}</td>
+              <td>{{ r.responsable }}</td>
+              <td>{{ r.descripcion }}</td>
+            </tr>
+            }
+            @for (v of filasVacias; track $index) {
+            <tr class="vacia"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            }
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bus-pie">
+          <button type="button" class="nav-azul" [disabled]="!seleccion()" (click)="aceptarBusqueda()">Aceptar</button>
+          <button type="button" class="nav-azul" (click)="dialogo.set(null)">Salir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  @if (aviso()) {
+  <div class="aviso" role="status">{{ aviso() }}</div>
+  }
+</div>
