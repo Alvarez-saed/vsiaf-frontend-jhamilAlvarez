@@ -52,6 +52,7 @@
               ],
               "outputHashing": "all",
               "define": {
+                "DEMO_MODE": "false",
                 "API_URL": "'https://vsiaf-backend-jhamilalvarez-ysky.onrender.com'"
               }
             },
