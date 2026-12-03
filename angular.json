@@ -30,11 +30,10 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "src/styles.scss"
-            ],
+            "styles": ["src/styles.scss"],
             "define": {
-              "DEMO_MODE": "false"
+              "DEMO_MODE": "false",
+              "API_URL": "'https://vsiaf-backend-jhamilalvarez-ysky.onrender.com'"
             }
           },
           "configurations": {
@@ -51,7 +50,10 @@
                   "maximumError": "15kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "define": {
+                "API_URL": "'https://vsiaf-backend-jhamilalvarez-ysky.onrender.com'"
+              }
             },
             "demo": {
               "budgets": [
@@ -68,12 +70,14 @@
               ],
               "outputHashing": "all",
               "define": {
-                "DEMO_MODE": "true"
+                "DEMO_MODE": "true",
+                "API_URL": "'http://localhost:8081'"
               }
             },
             "development": {
               "define": {
-                "DEMO_MODE": "true"
+                "DEMO_MODE": "true",
+                "API_URL": "'http://localhost:8081'"
               },
               "optimization": false,
               "extractLicenses": false,

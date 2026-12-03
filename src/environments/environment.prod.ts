@@ -1,3 +1,3 @@
 export const environment = {
-  apiUrl: 'https://vsiaf-backend-jhamilalvarez-ysky.onrender.com',
+  apiUrl: (window as any).API_URL || 'https://vsiaf-backend-jhamilalvarez-ysky.onrender.com',
 };
