@@ -3,6 +3,7 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, of, tap } from 'rxjs';
 import { API_BASE_URL } from '@core/config/api.config';
 import { Session } from '@core/models/session.model';
+import { environment } from '../../../environments/environment';
 
 export interface LoginRequest {
   username: string;
@@ -19,9 +20,11 @@ export class AuthService {
   readonly isAuthenticated = computed(() => this._session() !== null);
 
   login(credentials: LoginRequest): Observable<unknown> {
-    // Solo builds "development" y "demo": permite entrar sin backend.
-    // En producción DEMO_MODE es false y este bloque se elimina del bundle.
-    if (DEMO_MODE && credentials.username === 'admin' && credentials.password === 'admin') {
+    if (
+      environment.demoMode &&
+      credentials.username === 'admin' &&
+      credentials.password === 'admin'
+    ) {
       this._session.set({
         usuario: 'admin',
         backups: 'None',

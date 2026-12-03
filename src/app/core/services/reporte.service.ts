@@ -23,6 +23,14 @@ export class ReporteService {
     return this.http.get<FiltrosDisponibles>(`${this.apiUrl}/filtros`);
   }
 
+  filtrosCatalogoDBF(): Observable<{ reporte: string; contenido: string }[]> {
+    return this.http.get<{ reporte: string; contenido: string }[]>(`${this.apiUrl}/catalogo/dbf`);
+  }
+
+  filtrosCatalogo(): Observable<{ nombre: string; descripcion: string }[]> {
+    return this.http.get<{ nombre: string; descripcion: string }[]>(`${this.apiUrl}/catalogo`);
+  }
+
   resumen(filtros: FiltrosReporte = {}): Observable<ResumenGeneral> {
     return this.http.get<ResumenGeneral>(`${this.apiUrl}/resumen`, {
       params: this.crearParametros(filtros),

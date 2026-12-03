@@ -1,3 +1,8 @@
+declare const DEMO_MODE: boolean;
+declare const API_URL: string;
+
 export const environment = {
-  apiUrl: (window as any).API_URL || 'http://localhost:8081',
+  production: false,
+  demoMode: typeof DEMO_MODE !== 'undefined' ? DEMO_MODE : true,
+  apiUrl: typeof API_URL !== 'undefined' ? API_URL : 'http://localhost:8081',
 };
